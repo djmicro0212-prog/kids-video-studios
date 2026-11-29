@@ -85,4 +85,3 @@ jobs:
                     if [ -z "$PUBLISHED" ] || [ "$PUBLISHED" = "null" ]; then continue; fi
                     if [ $(date -d "$PUBLISHED" +%s) -lt $CUTOFF ]; then gh release delete "$TAG" --yes --cleanup-tag; fi
                 done
-                
