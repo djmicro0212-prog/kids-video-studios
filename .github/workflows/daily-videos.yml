@@ -76,9 +76,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          CUTOFF=$(date -d '14 days ago' +%s)
-          gh release list --limit 100 --json tagName,createdAt \
-            --jq '.[] | select(.tagName | startswith("videos-")) | "\(.tagName) \(.createdAt)"' |
-          while read TAG CREATED; do
-            if [ $(date -d "$CREATED" +%s) -lt $CUTOFF ]; then gh release delete "$TAG" --yes --cleanup-tag; fi
-          done
+                    CUTOFF=$(date -d '14 days ago' +%s)
+                    CURRENT="videos-${{ github.run_id }}"
+                    gh release list --limit 100 --json tagName,publishedAt \
+                      --jq '.[] | select(.tagName | startswith("videos-")) | "\(.tagName) \(.publishedAt)"' |
+                  while read TAG PUBLISHED; do
+                    if [ "$TAG" = "$CURRENT" ]; then continue; fi
+                    if [ -z "$PUBLISHED" ] || [ "$PUBLISHED" = "null" ]; then continue; fi
+                    if [ $(date -d "$PUBLISHED" +%s) -lt $CUTOFF ]; then gh release delete "$TAG" --yes --cleanup-tag; fi
+                done
+                
